@@ -18,4 +18,8 @@
 
 ## 原創插畫
 
-首頁、兩張地圖與角色頭像使用相同的印刷插畫配色。插畫原稿在 `tools/draw_art.py`，可在專案目錄安裝 Pillow 後執行 `python tools/draw_art.py`，重新輸出 `site/assets/` 的五個 WebP 檔案。
+首頁、兩張地圖與角色頭像都採用紙雕插畫。插畫使用內建 ImageGen，以下是三組提示主題與網站素材路徑。
+
+- `site/assets/expedition.webp` 參考第一版的角色表情和姿勢，改用層疊卡紙、紙纖維和淺陰影。企鵝拿地圖，長頸鹿揮手，兩側有燈塔與太空觀測站。`penguin.webp` 和 `giraffe.webp` 分別裁自首頁插畫。
+- `site/assets/island.webp` 參考漁村地圖的站點配置，以青綠紙浪、奶油色海岸、剪紙松林、紅屋與燈塔重畫。
+- `site/assets/city.webp` 參考未來城市的六個站點，以紫色卡紙、薄荷色交通路線、太空觀測站、圓頂建築與星星重畫。
