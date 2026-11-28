@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123427">
+  <meta name="description" content="跟著企鵝與長頸鹿探索第四版、第五版國小資訊素養與倫理教材。">
+  <title>溪口數位探險隊｜資訊素養與倫理</title>
+  <link rel="icon" href="assets/penguin.webp">
+  <link rel="stylesheet" href="style.css">
+  <script src="questions.js" defer></script>
+  <script src="worlds.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到主要內容</a>
+  <header class="masthead">
+    <div class="wide bar">
+      <a class="brand" href="#home"><span class="brand-icon" aria-hidden="true">✦</span><span>溪口數位探險隊<small>資訊素養與倫理</small></span></a>
+      <button class="companion-button" type="button" id="choose-companion"></button>
+    </div>
+  </header>
+  <main id="main" class="wide" tabindex="-1"></main>
+  <footer class="wide footer"><span>溪口數位探險隊</span><span>教材與影片來源 <a href="https://techpro.tp.edu.tw/static/information/main" target="_blank" rel="noopener noreferrer">臺北市科技教育網 ↗</a></span></footer>
+  <dialog id="companion-dialog" aria-labelledby="companion-title">
+    <div class="dialog-head"><h2 id="companion-title">選一位探險夥伴</h2><form method="dialog"><button class="close" aria-label="關閉">×</button></form></div>
+    <div class="characters" id="character-list"></div>
+  </dialog>
+  <noscript><p class="wide">請開啟 JavaScript，即可進入探險地圖。</p></noscript>
+</body>
+</html>
