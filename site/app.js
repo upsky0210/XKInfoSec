@@ -7,8 +7,8 @@ const characterList = document.getElementById('character-list');
 const memory = new Map();
 const letters = 'ABCD';
 const pins = {
-  v4: [[22, 69], [36, 36], [52, 57], [67, 69], [82, 25]],
-  v5: [[17, 70], [35, 59], [54, 64], [77, 73], [23, 27], [65, 24]],
+  v4: [[21, 68], [36, 36], [52, 54], [67, 67], [80, 35]],
+  v5: [[17, 70], [34, 60], [54, 64], [79, 73], [26, 26], [66, 24]],
 };
 
 function read(key, fallback) {
@@ -69,7 +69,7 @@ function home() {
         <p>和企鵝、長頸鹿一起出發。看懂網路訊息、保護自己，在數位世界做出好選擇。</p>
         <button type="button" class="button" data-action="choose-world">選擇探險地圖 <span aria-hidden="true">↓</span></button>
       </div>
-      <div class="hero-art"><img src="assets/expedition.webp" alt="帶著地圖的企鵝和長頸鹿站在有燈塔與未來建築的小島上" width="1536" height="1024"></div>
+      <div class="hero-art"><img src="assets/expedition.webp" alt="企鵝打開地圖，和長頸鹿站在燈塔與太空觀測站之間" width="840" height="630"></div>
     </section>
     <section class="selection" id="versions" aria-labelledby="versions-title">
       <div class="section-heading"><h2 id="versions-title" tabindex="-1">選擇教材版本</h2></div>
@@ -81,7 +81,7 @@ function home() {
             <p>${world.id === 'v4' ? '查證訊息、守護個資' : '探索 AI、辨識網路風險'}</p>
             <span class="world-cta">進入地圖 <i aria-hidden="true">→</i></span>
           </div>
-          <img src="assets/${world.image}.webp" alt="" width="900" height="600">
+          <img src="assets/${world.image}.webp" alt="" width="840" height="540">
         </a>`).join('')}
       </div>
     </section>`;
@@ -101,7 +101,7 @@ function map(world) {
           <div class="companion-line">${avatar()}<span>${companions[companionId()].message}</span></div>
         </div>
         <div class="map-image">
-          <img src="assets/${world.image}.webp" alt="" width="900" height="600">
+          <img src="assets/${world.image}.webp" alt="" width="840" height="540">
           <nav class="map-pins" aria-label="地圖站點">
             ${world.zones.map((zone, index) => `<a class="pin ${mastered[index] ? 'earned' : ''}" href="${path(world, 'zone-' + (index + 1))}" style="left:${pins[world.id][index][0]}%;top:${pins[world.id][index][1]}%" aria-label="${index + 1} ${zone.name}${mastered[index] ? '，已取得徽章' : ''}">${mastered[index] ? '★' : index + 1}</a>`).join('')}
           </nav>

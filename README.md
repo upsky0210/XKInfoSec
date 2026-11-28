@@ -18,8 +18,4 @@
 
 ## 原創插畫
 
-三張圖使用內建 ImageGen。主視覺另裁切成兩個角色頭像。
-
-- `site/assets/expedition.webp`、`penguin.webp`、`giraffe.webp` 的提示為深綠底的橫式 3D 黏土探險場景。戴青綠領巾的企鵝拿地圖，繫橘色領巾的長頸鹿站在身旁。兩位角色站在漂浮島嶼上，島的兩端有珊瑚色燈塔和紫色科技塔。
-- `site/assets/island.webp` 的提示為台灣漁村群島的 3D 黏土微縮場景。從高處看翠綠山坡、粉紅屋瓦、土路、紅白燈塔、小漁船和碧藍海水。
-- `site/assets/city.webp` 的提示為紫色暮光下的未來城市。使用 3D 黏土材質、圓形建築、紫色高塔、薄荷色交通橋和帶天線的太空觀測站，背景有星星和行星。
+首頁、兩張地圖與角色頭像使用相同的印刷插畫配色。插畫原稿在 `tools/draw_art.py`，可在專案目錄安裝 Pillow 後執行 `python tools/draw_art.py`，重新輸出 `site/assets/` 的五個 WebP 檔案。
