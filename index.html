@@ -11,15 +11,21 @@
   <script src="questions.js" defer></script>
   <script src="worlds.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="cloud.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">跳到主要內容</a>
   <header class="masthead">
     <div class="wide bar">
       <a class="brand" href="#home"><span class="brand-icon" aria-hidden="true">✧</span><span>溪口數位探險隊<small>資訊素養與倫理</small></span></a>
-      <button class="companion-button" type="button" id="choose-companion"></button>
+      <div class="tools">
+        <a class="companion-button" id="teacher-link" href="teacher.html" target="_blank" rel="noopener" aria-label="學生進度（另開分頁）" hidden><span aria-hidden="true">📊</span><span class="long" aria-hidden="true">學生進度</span></a>
+        <button class="companion-button" type="button" id="login" hidden></button>
+        <button class="companion-button" type="button" id="choose-companion"></button>
+      </div>
     </div>
   </header>
+  <p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
   <main id="main" class="wide" tabindex="-1"></main>
   <footer class="wide footer"><span>溪口數位探險隊</span><span>教材與影片來源 <a href="https://techpro.tp.edu.tw/static/information/main" target="_blank" rel="noopener noreferrer">臺北市科技教育網 ↗</a></span></footer>
   <dialog id="companion-dialog" aria-labelledby="companion-title">

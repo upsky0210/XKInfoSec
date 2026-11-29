@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#f6eddb">
+  <title>學生闖關進度｜溪口數位探險隊</title>
+  <link rel="icon" href="assets/penguin.webp">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .teacher [hidden] { display: none; }
+    .teacher h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); margin: 22px 0 6px; }
+    .teacher .panel { margin-top: 14px; }
+    .teacher .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+    .teacher label { display: inline-flex; align-items: center; gap: 6px; font-weight: 750; }
+    .teacher select { font: inherit; padding: 6px 10px; border: 1px solid var(--ink); border-radius: 9px; background: #fffaf0; max-width: 100%; }
+    .teacher .secondary { min-height: 40px; padding: 6px 14px; }
+    .message.bad { border-left: 4px solid #b3261e; }
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    .teacher table { border-collapse: collapse; width: 100%; font-size: 14px; background: #fffaf0; }
+    .teacher th, .teacher td { border-bottom: 1px solid var(--line); padding: 6px 8px; white-space: nowrap; text-align: left; }
+    .teacher th { position: sticky; top: 0; background: #f3e7c6; cursor: pointer; user-select: none; }
+    .teacher th small { display: block; font-weight: 600; color: var(--muted); font-size: 11px; }
+    .teacher td.n { text-align: right; font-variant-numeric: tabular-nums; }
+    .teacher td.level { text-align: center; font-variant-numeric: tabular-nums; }
+    .teacher td.star { background: #e5f3df; font-weight: 850; }
+    .teacher td.empty, .teacher tr.none td { color: #8d958a; }
+  </style>
+  <script src="worlds.js" defer></script>
+  <script src="teacher.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wide bar">
+      <a class="brand" href="./"><span class="brand-icon" aria-hidden="true">✧</span><span>溪口數位探險隊<small>學生闖關進度</small></span></a>
+    </div>
+  </header>
+  <main class="wide teacher" id="main" tabindex="-1">
+    <h1>學生闖關進度</h1>
+    <p class="muted">用學校帳號登入，就能看到你在 Google Classroom 當老師的課程裡，學生在溪口數位探險隊的闖關紀錄。姓名從 Classroom 即時讀取，這個頁面不會另外儲存資料。</p>
+
+    <div class="panel row">
+      <button class="button" type="button" id="go">用學校帳號登入</button>
+      <span class="muted" id="who"></span>
+    </div>
+    <p class="panel message" id="msg" role="status" hidden></p>
+
+    <section class="panel" id="pick" hidden aria-label="課程與進度">
+      <div class="row">
+        <label>課程 <select id="course"></select></label>
+        <label>版本 <select id="version"></select></label>
+        <button class="secondary" type="button" id="reload">重新讀取</button>
+        <label id="all-wrap" hidden><input type="checkbox" id="all"> 顯示全校課程（管理員）</label>
+        <label><input type="checkbox" id="mask"> 遮住姓名（投影、截圖用）</label>
+      </div>
+      <p class="muted" id="stat"></p>
+      <div class="table-wrap"><table id="table"></table></div>
+      <p class="muted">格子裡是該關的最佳答對題數，每次挑戰 7 題，答對 5 題以上算精熟（★）。滑鼠移到格子上，可以看上次答對幾題和完成時間。點欄位名稱可以排序。「還沒登入過」表示這位學生沒有用學校帳號登入探險隊；訪客的紀錄只存在學生自己的電腦，這裡看不到。</p>
+    </section>
+  </main>
+</body>
+</html>

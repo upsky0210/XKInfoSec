@@ -39,7 +39,7 @@ function avatar(id = companionId()) {
 }
 
 function updateCompanion() {
-  companionButton.innerHTML = `${avatar()}<span>夥伴・${companions[companionId()].name}</span><span aria-hidden="true">⌄</span>`;
+  companionButton.innerHTML = `${avatar()}<span class="companion-name">夥伴・${companions[companionId()].name}</span><span aria-hidden="true">⌄</span>`;
   characterList.innerHTML = Object.entries(companions).map(([id, character]) => `
     <button type="button" class="character" data-character="${id}" aria-pressed="${id === companionId()}">
       <img src="assets/${id}.webp" alt="" width="118" height="118"><strong>${character.name}</strong><small>${character.role}</small>
@@ -109,7 +109,7 @@ function map(world) {
       </section>
       <details class="guide panel">
         <summary>${world.id === 'v4' ? '港口新手導覽' : '探險指南'}</summary>
-        <p>點地圖站點或下方關卡出發。每關每次隨機抽出 7 題，再挑戰時題目會不太一樣，卡住時可以請長頸鹿提示。首次作答正確 5 題就能精熟該關，一區的關卡全精熟即可獲得徽章。完成全部主線就能開啟總複習。</p>
+        <p>點地圖站點或下方關卡出發。每關每次隨機抽出 7 題，再挑戰時題目會不太一樣，卡住時可以請長頸鹿提示。首次作答正確 5 題就能精熟該關，一區的關卡全精熟即可獲得徽章。完成全部主線就能開啟總複習。用學校 Google 帳號登入，換電腦也能接著闖關；沒登入時，紀錄只留在這台電腦。</p>
         ${world.id === 'v4' ? external('https://techpro.tp.edu.tw/techpro-server/repository/static/' + ['資訊素養-第四版-國小', '導論.pdf'].map(encodeURIComponent).join('/'), '閱讀官方導論') : ''}
       </details>
       <section class="selection" aria-labelledby="stations-title">
@@ -247,8 +247,8 @@ function results(world, id) {
       <section class="panel results">
         <span class="pill">${missions[id].title}</span>
         <h1>${result.score >= 5 ? '恭喜精熟！' : '任務完成！'}</h1>
-        <p class="score">${result.score} / ${result.picks.length}</p>
-        <p class="muted">本次答對 ${result.score} 題，最佳成績 ${result.best} 題。</p>
+        <p class="score">${result.score} / ${result.picks.length || 7}</p>
+        <p class="muted">本次答對 ${result.score} 題，最佳成績 ${result.best} 題。${result.picks.length ? '' : '這次是在別台電腦作答的，題目明細只留在那台電腦。'}</p>
         <div class="actions">
           <a class="button" href="${path(world)}">回到地圖 →</a>
           <a class="secondary" href="${path(world, id, 'quiz')}">再次挑戰</a>
@@ -320,8 +320,9 @@ main.addEventListener('click', event => {
   } else if (action === 'next' && picked !== undefined) {
     if (draft.index === draft.picks.length - 1) {
       const score = draft.answers.filter(answer => answer === 0).length;
-      write(id + ':result', { score, best: Math.max(record(id)?.best ?? 0, score), answers: draft.answers, picks: draft.picks });
+      write(id + ':result', { score, best: Math.max(record(id)?.best ?? 0, score), answers: draft.answers, picks: draft.picks, at: Date.now() });
       write(id + ':draft', null);
+      window.dispatchEvent(new CustomEvent('xkinfo:result', { detail: { id } }));
       location.hash = path(world, id, 'results');
     } else {
       draft.index++;
@@ -332,4 +333,6 @@ main.addEventListener('click', event => {
   }
 });
 window.addEventListener('hashchange', () => render('route'));
+// cloud.js 登入、登出或合併了別台電腦的紀錄後，重畫目前的畫面
+window.addEventListener('xkinfo:sync', () => render());
 render(location.hash ? 'route' : null);
