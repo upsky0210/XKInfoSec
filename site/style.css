@@ -34,6 +34,10 @@ h1, h2, h3 { line-height: 1.25; }
 .brand-icon { display: grid; place-items: center; width: 42px; height: 42px; border: 2px solid var(--ink); border-radius: 50%; background: var(--ochre); box-shadow: 2px 2px var(--ink); color: var(--ink); font-size: 28px; }
 .companion-button { display: inline-flex; align-items: center; gap: 9px; border-radius: 100px; border: 1px solid var(--ink); padding: 5px 13px 5px 6px; background: var(--white); min-height: 42px; font-weight: 800; font-size: 14px; box-shadow: 2px 2px var(--ink); }
 .companion-button:hover, .secondary:hover { background: #f6e7bd; }
+.companion-button[hidden], .toast[hidden] { display: none; }
+.tools { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+#login, #teacher-link { padding-left: 12px; text-decoration: none; }
+.toast { position: fixed; z-index: 20; left: 50%; bottom: 22px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); padding: 10px 16px; border: 1.5px solid var(--ink); border-radius: 12px; background: var(--white); box-shadow: 2px 3px var(--ink); font-size: 14px; font-weight: 750; }
 .avatar { display: inline-block; width: 30px; height: 30px; border-radius: 50%; object-position: center; }
 .hero { margin-top: 30px; min-height: 425px; display: grid; grid-template-columns: .92fr 1.08fr; position: relative; isolation: isolate; overflow: hidden; background: #225a52 radial-gradient(#a8cbae38 0.85px, transparent 0.85px) 0 0 / 10px 10px; color: #fff3d6; border: 2px solid var(--ink); border-radius: 27px; box-shadow: 5px 6px #193a36; }
 .hero-copy { align-self: center; z-index: 1; padding: 44px 15px 45px 43px; }
@@ -171,8 +175,11 @@ dialog::backdrop { background: #10291ed0; }
   .brand-icon { width: 35px; height: 35px; }
   .brand small { font-size: 11px; }
   .companion-button { padding-right: 9px; font-size: 12px; }
+  .tools { gap: 6px; }
+  .tools .long { display: none; }
 }
 @media (max-width: 465px) {
+  .companion-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .zones { grid-template-columns: 1fr; gap: 9px; }
   .inner { padding-top: 10px; }
   .quiz-actions .button { flex: 1; }
