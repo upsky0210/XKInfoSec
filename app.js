@@ -109,7 +109,7 @@ function map(world) {
       </section>
       <details class="guide panel">
         <summary>${world.id === 'v4' ? '港口新手導覽' : '探險指南'}</summary>
-        <p>點地圖站點或下方關卡出發。每關 7 題，卡住時可以請長頸鹿提示。首次作答正確 5 題就能精熟該關，一區的關卡全精熟即可獲得徽章。完成全部主線就能開啟總複習。</p>
+        <p>點地圖站點或下方關卡出發。每關每次隨機抽出 7 題，再挑戰時題目會不太一樣，卡住時可以請長頸鹿提示。首次作答正確 5 題就能精熟該關，一區的關卡全精熟即可獲得徽章。完成全部主線就能開啟總複習。</p>
         ${world.id === 'v4' ? external('https://techpro.tp.edu.tw/techpro-server/repository/static/' + ['資訊素養-第四版-國小', '導論.pdf'].map(encodeURIComponent).join('/'), '閱讀官方導論') : ''}
       </details>
       <section class="selection" aria-labelledby="stations-title">
@@ -150,7 +150,7 @@ function lessonIntro(world, id) {
         <span class="pill">${world.label}・${mission.final ? '總複習' : mission.extra ? mission.number : '關卡 ' + mission.number}</span>
         <h1>${mission.title}</h1>
         <p>${mission.objective}</p>
-        <p class="companion-line">${avatar('penguin')} 企鵝領航員：這關有 7 題，準備好就出發！</p>
+        <p class="companion-line">${avatar('penguin')} 企鵝領航員：這關有 ${bankSize(id)} 道題目，每次挑戰隨機抽出 7 題，準備好就出發！</p>
         ${best !== undefined ? `<p class="notice">最佳成績 ${best} / 7 ${best >= 5 ? '・★ 精熟' : ''}</p>` : ''}
         <div class="actions">
           <a class="button" href="${path(world, id, 'quiz')}">${draft ? '繼續挑戰' : best !== undefined ? '再挑戰一次' : '開始挑戰'} →</a>
@@ -162,19 +162,35 @@ function lessonIntro(world, id) {
     </article>`;
 }
 
-function shuffledOptions() {
-  const ids = [0, 1, 2, 3];
-  for (let i = ids.length - 1; i > 0; i--) {
+function shuffle(items) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [ids[i], ids[j]] = [ids[j], ids[i]];
+    [copy[i], copy[j]] = [copy[j], copy[i]];
   }
-  return ids;
+  return copy;
+}
+
+// 每輪抽題：觀念練習 5 題在前，情境應用 2 題在後。
+const roundPlan = { concept: 5, scenario: 2 };
+const bankSize = id => questionBank[id].concept.length + questionBank[id].scenario.length;
+const findRow = (id, stem) => [...questionBank[id].concept, ...questionBank[id].scenario].find(row => row[0] === stem);
+const drawPicks = (id, pick = rows => shuffle(rows)) =>
+  Object.entries(roundPlan).flatMap(([group, count]) => pick(questionBank[id][group]).slice(0, count).map(row => row[0]));
+
+// 舊版存檔只記題序，當時每關固定是每組最前面的 5＋2 題。
+for (const id of Object.keys(questionBank)) {
+  for (const key of [id + ':draft', id + ':result']) {
+    const saved = read(key, null);
+    if (saved && !saved.picks) write(key, { ...saved, picks: drawPicks(id, rows => rows) });
+  }
 }
 
 function attempt(id) {
   const saved = read(id + ':draft', null);
-  if (saved) return saved;
-  const draft = { index: 0, answers: [], hint: false, order: questionBank[id].map(shuffledOptions) };
+  if (saved?.picks?.every(stem => findRow(id, stem))) return saved;
+  const picks = drawPicks(id);
+  const draft = { index: 0, answers: [], hint: false, picks, order: picks.map(() => shuffle([0, 1, 2, 3])) };
   write(id + ':draft', draft);
   return draft;
 }
@@ -187,7 +203,9 @@ function material(id, page) {
 
 function quiz(world, id) {
   const draft = attempt(id);
-  const [stem, correct, distractors, hint, explanation, page] = questionBank[id][draft.index];
+  const total = draft.picks.length;
+  const row = findRow(id, draft.picks[draft.index]);
+  const [stem, correct, distractors, hint, explanation, page] = row;
   const choices = [correct, ...distractors];
   const picked = draft.answers[draft.index];
   const answered = picked !== undefined;
@@ -196,8 +214,8 @@ function quiz(world, id) {
       ${back(path(world, id), '關卡首頁')}
       <section class="panel quiz">
         <span class="pill">${missions[id].title}</span>
-        <div class="question-top"><span>第 ${draft.index + 1} / 7 題</span><span>${draft.index >= 5 ? '情境應用' : '觀念練習'}</span></div>
-        <progress value="${draft.index + Number(answered)}" max="7" aria-label="已作答題數"></progress>
+        <div class="question-top"><span>第 ${draft.index + 1} / ${total} 題</span><span>${questionBank[id].scenario.includes(row) ? '情境應用' : '觀念練習'}</span></div>
+        <progress value="${draft.index + Number(answered)}" max="${total}" aria-label="已作答題數"></progress>
         <h1 tabindex="-1">${stem}</h1>
         <div class="options">${draft.order[draft.index].map((choice, i) => `
           <button class="option ${answered && choice === 0 ? 'right' : answered && choice === picked ? 'wrong' : ''}" data-choice="${choice}" type="button" ${answered ? 'disabled' : ''}>
@@ -207,7 +225,7 @@ function quiz(world, id) {
         ${draft.hint && !answered ? `<p class="hint" role="status">${avatar('giraffe')} <strong>長頸鹿提示：</strong>${hint}</p>` : ''}
         ${answered ? `<div class="feedback" aria-live="polite" tabindex="-1"><strong>${picked === 0 ? '答對了！' : '一起看看正確的做法'}</strong><p>${explanation}</p>${material(id, page)}</div>` : ''}
         <div class="quiz-actions">
-          ${answered ? `<button type="button" class="button" data-action="next">${draft.index === 6 ? '查看結果' : '下一題'} →</button>` :
+          ${answered ? `<button type="button" class="button" data-action="next">${draft.index === total - 1 ? '查看結果' : '下一題'} →</button>` :
             `<button type="button" class="secondary" data-action="hint" aria-expanded="${draft.hint}">${draft.hint ? '收起提示' : '給我提示'}</button>`}
         </div>
       </section>
@@ -217,15 +235,19 @@ function quiz(world, id) {
 function results(world, id) {
   const result = record(id);
   if (!result) return lessonIntro(world, id);
-  const missed = questionBank[id].map(([stem, correct, , , explanation, page], i) => result.answers[i] !== 0 ?
-    `<details><summary>${i + 1}. ${stem}</summary><p><strong>正解：</strong>${correct}</p><p>${explanation}</p>${material(id, page)}</details>` : '').join('');
+  const missed = result.picks.map((stem, i) => {
+    const row = findRow(id, stem);
+    if (!row || result.answers[i] === 0) return '';
+    const [, correct, , , explanation, page] = row;
+    return `<details><summary>${i + 1}. ${stem}</summary><p><strong>正解：</strong>${correct}</p><p>${explanation}</p>${material(id, page)}</details>`;
+  }).join('');
   return `
     <article class="inner narrow" data-world="${world.id}">
       ${back(path(world), world.title)}
       <section class="panel results">
         <span class="pill">${missions[id].title}</span>
         <h1>${result.score >= 5 ? '恭喜精熟！' : '任務完成！'}</h1>
-        <p class="score">${result.score} / 7</p>
+        <p class="score">${result.score} / ${result.picks.length}</p>
         <p class="muted">本次答對 ${result.score} 題，最佳成績 ${result.best} 題。</p>
         <div class="actions">
           <a class="button" href="${path(world)}">回到地圖 →</a>
@@ -296,9 +318,9 @@ main.addEventListener('click', event => {
     write(id + ':draft', draft);
     render('[data-action="hint"]');
   } else if (action === 'next' && picked !== undefined) {
-    if (draft.index === questionBank[id].length - 1) {
+    if (draft.index === draft.picks.length - 1) {
       const score = draft.answers.filter(answer => answer === 0).length;
-      write(id + ':result', { score, best: Math.max(record(id)?.best ?? 0, score), answers: draft.answers });
+      write(id + ':result', { score, best: Math.max(record(id)?.best ?? 0, score), answers: draft.answers, picks: draft.picks });
       write(id + ':draft', null);
       location.hash = path(world, id, 'results');
     } else {
